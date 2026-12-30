@@ -20,12 +20,10 @@ public class CarFileDataAccessService implements CarDAO {
     @Override
     public Car getCarById(UUID id) {
         if (id != null) {
-            List<Car> cars = getAllCars();
-            for (Car car : cars) {
-                if (car.getId().equals(id)) {
-                    return car;
-                }
-            }
+            return getAllCars().stream()
+                    .filter(car -> car.getId().equals(id))
+                    .findFirst()
+                    .orElse(null);
         }
         return null;
     }

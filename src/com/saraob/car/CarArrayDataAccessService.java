@@ -2,8 +2,10 @@ package com.saraob.car;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public class CarArrayDataAccessService implements CarDAO {
 
@@ -21,11 +23,10 @@ public class CarArrayDataAccessService implements CarDAO {
 
     public Car getCarById(UUID id) {
         if (!id.equals(null)) {
-            for (int i=0 ; i< cars.size() ; i++) {
-                if (cars.get(i).getId().equals(id)){
-                    return cars.get(i);
-                }
-            }
+            return cars.stream()
+                    .filter(car -> car.getId().equals(id))
+                    .findFirst()
+                    .orElse(null);
         }
         return null;
     }

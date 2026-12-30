@@ -1,9 +1,6 @@
 package com.saraob;
 
-import com.saraob.booking.CarBooking;
-import com.saraob.booking.CarBookingDAO;
-import com.saraob.booking.CarBookingFileDataAccessService;
-import com.saraob.booking.CarBookingService;
+import com.saraob.booking.*;
 import com.saraob.car.Car;
 import com.saraob.car.CarArrayDataAccessService;
 import com.saraob.car.CarDAO;
@@ -24,7 +21,7 @@ public class Main {
 
         Scanner scnr = new Scanner(System.in);
 
-        CarBookingDAO carBookingFileDataAccessService = new CarBookingFileDataAccessService("carBooking.dat");
+        CarBookingDAO carBookingFileDataAccessService = new CarBookingDaoArrayDataAccessService();
         CarDAO carDAO = new CarArrayDataAccessService();
         UserDAO userDAO = new UserArrayDataAccessService();
 
