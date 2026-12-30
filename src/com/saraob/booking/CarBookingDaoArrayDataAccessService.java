@@ -19,12 +19,10 @@ public class CarBookingDaoArrayDataAccessService implements CarBookingDAO {
 
     public CarBooking getBookingById(UUID bookingId) {
         if (bookingId != null) {
-            List<CarBooking> carBookingTab = this.getAllCarBookings();
-            for (int i = 0; i < carBookingTab.size(); i++) {
-                if (carBookingTab.get(i).getId().equals(bookingId)) {
-                    return carBookingTab.get(i);
-                }
-            }
+            return this.getAllCarBookings().stream()
+                    .filter(carBooking -> carBooking.getId().equals(bookingId))
+                    .findFirst()
+                    .orElse(null);
         }
         return null;
     }
