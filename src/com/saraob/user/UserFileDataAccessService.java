@@ -20,12 +20,10 @@ public class UserFileDataAccessService implements UserDAO {
     @Override
     public User getUserById(UUID id) {
         if (id != null) {
-            List<User> users = getAllUser();
-            for (User user : users) {
-                if (user.getId().equals(id)) {
-                    return user;
-                }
-            }
+            return getAllUser().stream()
+                    .filter(user -> user.getId().equals(id))
+                    .findFirst()
+                    .orElse(null);
         }
         return null;
     }
