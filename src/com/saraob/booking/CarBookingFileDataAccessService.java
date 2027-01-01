@@ -59,37 +59,30 @@ public class CarBookingFileDataAccessService implements CarBookingDAO {
         }
         return null;
     }
+
     @Override
     public CarBooking deleteBookingById(UUID bookingId) {
-        if (bookingId != null) {
-            List<CarBooking> carBookings = getAllCarBookings();
-            return carBookings.stream()
-                    .filter(carBooking -> carBooking.getId().equals(bookingId))
-                    .findFirst()
-                    .map(
-                            carBooking -> {
-                                carBooking.setStatus(BookingStatus.CANCELED);
-                                System.out.println("Your booking was successfully cancelled.");
-                                try {
-                                    FileOutputStream fos = new FileOutputStream(filePath);
-                                    ObjectOutputStream os = new ObjectOutputStream(fos);
-                                    os.writeObject(carBookings);
-                                    os.close();
-                                    fos.close();
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
-                                }
-                                return carBooking;
-                            }
-                    )
-                    .orElseGet(
-                            () -> {
-                                System.out.println("No booking with id " + bookingId + " was found.");
-                                return null;
-                            }
-                    );
+        if (bookingId == null) {
+            throw new IllegalArgumentException();
         }
-        return null;
+        List<CarBooking> carBookings = getAllCarBookings();
+        CarBooking carBookingTmp = carBookings.stream()
+                .filter(carBooking -> carBooking.getId().equals(bookingId))
+                .findFirst()
+                .orElseThrow(
+                        () -> new NoSuchElementException()
+                );
+        carBookingTmp.setStatus(BookingStatus.CANCELED);
+        System.out.println("Your booking was successfully cancelled.");
+        try (
+                FileOutputStream fos = new FileOutputStream(filePath);
+                ObjectOutputStream os = new ObjectOutputStream(fos);
+        ) {
+            os.writeObject(carBookings);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return carBookingTmp;
     }
 }
 

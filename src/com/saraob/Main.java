@@ -11,17 +11,14 @@ import com.saraob.user.UserService;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.InputMismatchException;
-import java.util.List;
-import java.util.Scanner;
-import java.util.UUID;
+import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
 
         Scanner scnr = new Scanner(System.in);
 
-        CarBookingDAO carBookingFileDataAccessService = new CarBookingDaoArrayDataAccessService();
+        CarBookingDAO carBookingFileDataAccessService = new CarBookingFileDataAccessService("carbooking.dat");
         CarDAO carDAO = new CarArrayDataAccessService();
         UserDAO userDAO = new UserArrayDataAccessService();
 
@@ -84,6 +81,8 @@ public class Main {
                         System.out.println("The provided booking ID is invalid.");
                     } catch (NullPointerException e) {
                         System.out.println("Please provide a valid booking ID");
+                    } catch (NoSuchElementException e) {
+                        System.out.println("No booking was found with the provided ID.");
                     }
                 }
                 case 3 -> {
