@@ -1,9 +1,6 @@
 package com.saraob;
 
-import com.saraob.booking.CarBooking;
-import com.saraob.booking.CarBookingDAO;
-import com.saraob.booking.CarBookingFileDataAccessService;
-import com.saraob.booking.CarBookingService;
+import com.saraob.booking.*;
 import com.saraob.car.Car;
 import com.saraob.car.CarArrayDataAccessService;
 import com.saraob.car.CarDAO;
@@ -14,17 +11,14 @@ import com.saraob.user.UserService;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.InputMismatchException;
-import java.util.List;
-import java.util.Scanner;
-import java.util.UUID;
+import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
 
         Scanner scnr = new Scanner(System.in);
 
-        CarBookingDAO carBookingFileDataAccessService = new CarBookingFileDataAccessService("carBooking.dat");
+        CarBookingDAO carBookingFileDataAccessService = new CarBookingFileDataAccessService("carbooking.dat");
         CarDAO carDAO = new CarArrayDataAccessService();
         UserDAO userDAO = new UserArrayDataAccessService();
 
@@ -87,6 +81,8 @@ public class Main {
                         System.out.println("The provided booking ID is invalid.");
                     } catch (NullPointerException e) {
                         System.out.println("Please provide a valid booking ID");
+                    } catch (NoSuchElementException e) {
+                        System.out.println("No booking was found with the provided ID.");
                     }
                 }
                 case 3 -> {
@@ -137,6 +133,8 @@ public class Main {
                         }
                     } catch (DateTimeParseException e) {
                         System.out.println("The provided date is invalid.");
+                    } catch (IllegalArgumentException e){
+                        System.out.println("Please provide a valid date.");
                     }
                 }
                 case 6 -> {

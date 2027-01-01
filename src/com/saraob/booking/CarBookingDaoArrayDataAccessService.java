@@ -1,7 +1,6 @@
 package com.saraob.booking;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,12 +18,10 @@ public class CarBookingDaoArrayDataAccessService implements CarBookingDAO {
 
     public CarBooking getBookingById(UUID bookingId) {
         if (bookingId != null) {
-            List<CarBooking> carBookingTab = this.getAllCarBookings();
-            for (int i = 0; i < carBookingTab.size(); i++) {
-                if (carBookingTab.get(i).getId().equals(bookingId)) {
-                    return carBookingTab.get(i);
-                }
-            }
+            return this.getAllCarBookings().stream()
+                    .filter(carBooking -> carBooking.getId().equals(bookingId))
+                    .findFirst()
+                    .orElse(null);
         }
         return null;
     }

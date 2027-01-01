@@ -1,6 +1,5 @@
 package com.saraob.user;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,11 +19,10 @@ public class UserArrayDataAccessService implements UserDAO {
 
     public User getUserById(UUID id) {
         if (!id.equals(null)) {
-            for (int i=0; i< users.size(); i++){
-                if (users.get(i).getId().equals(id)){
-                    return users.get(i);
-                }
-            }
+            return users.stream()
+                    .filter(user -> user.getId().equals(id))
+                    .findFirst()
+                    .orElse(null);
         }
         return null;
     }
