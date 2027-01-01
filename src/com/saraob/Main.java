@@ -133,6 +133,8 @@ public class Main {
                         }
                     } catch (DateTimeParseException e) {
                         System.out.println("The provided date is invalid.");
+                    } catch (IllegalArgumentException e){
+                        System.out.println("Please provide a valid date.");
                     }
                 }
                 case 6 -> {

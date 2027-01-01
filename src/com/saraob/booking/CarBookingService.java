@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class CarBookingService {
 
@@ -91,16 +92,12 @@ public class CarBookingService {
     }
 
     public List<CarBooking> getUserBookedCars(UUID userId) {
-        List<CarBooking> userBooking = new ArrayList<>();
-        List<CarBooking> carBookings = carBookingDao.getAllCarBookings();
-        if (userId != null) {
-            for (int i = 0; i < carBookings.size(); i++) {
-                if (carBookings.get(i).getUser().getId().equals(userId)){
-                    userBooking.add(carBookings.get(i));
-                }
-            }
+        if (userId == null) {
+            throw new IllegalArgumentException();
         }
-        return userBooking;
+        return carBookingDao.getAllCarBookings().stream()
+                .filter(carBooking -> carBooking.getUser().getId().equals(userId))
+                .collect(Collectors.toList());
     }
 
     public List<CarBooking> getAllCarBookings() {
@@ -108,39 +105,29 @@ public class CarBookingService {
     }
 
     public List<Car> getAvailableCars(LocalDate startDate, LocalDate endDate){
+        if ((startDate == null) || (endDate == null) || !startDate.isBefore(endDate)) {
+            throw new IllegalArgumentException();
+        }
         List<Car> cars = carDAO.getAllCars();
         List<CarBooking> carBookings = carBookingDao.getAllCarBookings();
-        List<Car> carsTemp = new ArrayList<>();
-        boolean isBooked = false;
-        if ((startDate != null) && (endDate != null) && (startDate.isBefore(endDate))){
-            for (int i = 0; i < cars.size(); i++) {
-                isBooked = false;
-                for (int j = 0; j < carBookings.size(); j++) {
-                    if (carBookings.get(j).getCar().equals(cars.get(i)) &&
-                            !carBookings.get(j).getStartDate().isAfter(endDate) &&
-                            !carBookings.get(j).getEndDate().isBefore(startDate) &&
-                            carBookings.get(j).getStatus().equals(BookingStatus.ACTIVE)){
-                        isBooked = true;
-                        break;
-                    }
-                }
-                if (!isBooked){
-                   carsTemp.add(cars.get(i));
-                }
-            }
-        }
-        return carsTemp;
+        return cars.stream()
+                .filter(car ->
+                    carBookings.stream()
+                            .noneMatch(
+                                    carBooking -> (carBooking.getCar().equals(car)) &&
+                                            (!carBooking.getStartDate().isAfter(endDate)) &&
+                                            (!carBooking.getEndDate().isBefore(startDate)) &&
+                                            (carBooking.getStatus().equals(BookingStatus.ACTIVE))
+                            )
+                )
+                .toList();
     }
 
     public List<Car> getAvailableElectricCars(LocalDate startDate, LocalDate endDate) {
         List<Car> cars = this.getAvailableCars(startDate, endDate);
-        List<Car> carsTemp = new ArrayList<>();
-        for (int i = 0; i < cars.size(); i++) {
-            if (cars.get(i).isElectric()){
-                carsTemp.add(cars.get(i));
-            }
-        }
-        return carsTemp;
+        return cars.stream()
+                .filter(car -> car.isElectric())
+                .collect(Collectors.toList());
     }
 
 }
